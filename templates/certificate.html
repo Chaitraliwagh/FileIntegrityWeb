@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<div class="cert"><p>IntegrityVault</p><h1>File Integrity Certificate</h1>
+<p>The file below was registered with this SHA-256 fingerprint.</p><h2>{{ f.name }}</h2><p>{{ f.size }} bytes, registered on {{ f.time }} by {{ session.name }}</p>
+<code>{{ f.hash }}</code><p><img src="{{ qr }}" alt="QR code with file name, hash and time"></p><p>Certificate no. IV-{{ '%05d'|format(f.id) }}</p></div>
+<button onclick="print()">Print / Save as PDF</button>
+<style>.cert{background:#fff;color:#101c33;text-align:center;border:8px double #1f5eff;padding:36px;border-radius:6px}.cert p{color:#566581}.cert img{width:180px}
+@media print{aside,button,.flash{display:none!important}.app{display:block}body{background:#fff}}</style>{% endblock %}

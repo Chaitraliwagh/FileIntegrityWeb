@@ -1,3 +1,15 @@
 {% if result %}<div class="card result {{ result.status }}"><h2>{% if result.status=='Intact' %}✔ Match: file is intact{% else %}✖ Mismatch: file has been modified or is different{% endif %}</h2>
 <p>{{ result.name }}</p><p>Reference</p><code>{{ result.expected }}</code><p>Computed (differences highlighted)</p>
-<code>{% for c in result.actual %}{% if c!=result.expected[loop.index0] %}<mark>{{ c }}</mark>{% else %}{{ c }}{% endif %}{% endfor %}</code></div>{% endif %}
+<code>{% for c in result.actual %}{% if c!=result.expected[loop.index0] %}<mark>{{ c }}</mark>{% else %}{{ c }}{% endif %}{% endfor %}</code>
+{% if result.note %}<p>{{ result.note }}</p>{% endif %}
+{% if result.changes is defined %}<h3>What changed</h3>
+{% for r in result.changes %}<div class="chg"><b>Line {{ r.line }}: {{ r.kind }}</b>
+{% if r.old %}<div class="was">Before: {% for t,m in r.old %}{% if m %}<del>{{ t }}</del>{% else %}{{ t }}{% endif %}{% endfor %}</div>{% endif %}
+{% if r.new %}<div class="now">After: {% for t,m in r.new %}{% if m %}<ins>{{ t }}</ins>{% else %}{{ t }}{% endif %}{% endfor %}</div>{% endif %}</div>
+{% else %}<p>The visible text is the same. Formatting, line endings or hidden data changed.</p>{% endfor %}
+{% if result.changes|length == 100 %}<p>Showing the first 100 changed lines.</p>{% endif %}
+<style>.chg{margin:10px 0}.chg div{white-space:pre-wrap;word-break:break-word;padding:6px 10px;border-radius:6px;font-family:Consolas,monospace}.was{background:#e0475b1a}.now{background:#10a37f1a}.chg del{background:#c4354a;color:#fff}.chg ins{background:#0c8566;color:#fff;text-decoration:none}</style>{% endif %}
+{% if result.cells %}<h3>Tamper map</h3><p>{{ result.cells|selectattr('state','ne','same')|list|length }} of {{ result.cells|length }} blocks differ. Point at a square to see its position.</p>
+<div class="tmap">{% for c in result.cells %}<i class="{{ c.state }}" title="{{ c.title }}"></i>{% endfor %}</div>
+<p>Green: same. Red: changed. Orange: added. Grey: missing.</p>
+<style>.tmap{display:flex;flex-wrap:wrap;gap:3px}.tmap i{width:18px;height:18px;border-radius:3px;background:#10a37f}.tmap .changed{background:#e0475b}.tmap .added{background:#f59e0b}.tmap .missing{background:#94a3b8}</style>{% endif %}</div>{% endif %}

@@ -1,9 +1,10 @@
 """Dynamic web-based File Integrity Verification Tool using SHA-256 (Flask + SQLite)."""
-import csv, hashlib, io, os, re, secrets, sqlite3
+import csv, hashlib, io, json, os, re, secrets, sqlite3
 from datetime import datetime
 from functools import wraps
 from flask import Flask, Response, abort, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
+from extras import block_hashes, block_size, qr_uri, read_text, tamper_map, text_changes
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__)
@@ -14,6 +15,8 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT UNIQUE, password TEXT);
 CREATE TABLE IF NOT EXISTS files(id INTEGER PRIMARY KEY, user INTEGER, name TEXT, size INTEGER, hash TEXT, time TEXT);
 CREATE TABLE IF NOT EXISTS logs(id INTEGER PRIMARY KEY, user INTEGER, name TEXT, expected TEXT, actual TEXT, status TEXT, time TEXT);
+CREATE TABLE IF NOT EXISTS blocks(file INTEGER PRIMARY KEY, size INTEGER, hashes TEXT);
+CREATE TABLE IF NOT EXISTS originals(file INTEGER PRIMARY KEY, content TEXT);
 """
 
 def db():
@@ -32,8 +35,9 @@ def query(sql, *args):
     return db().execute(sql, args).fetchall()
 
 def run(sql, *args):
-    db().execute(sql, args)
+    cur = db().execute(sql, args)
     db().commit()
+    return cur.lastrowid
 
 def now():
     return datetime.now().strftime("%d-%m-%Y %H:%M:%S")
@@ -102,8 +106,11 @@ def register():
         for f in request.files.getlist("files"):
             if f.filename:
                 h, size = digest(f)
-                run("INSERT INTO files(user,name,size,hash,time) VALUES(?,?,?,?,?)",
+                fid = run("INSERT INTO files(user,name,size,hash,time) VALUES(?,?,?,?,?)",
                     session["uid"], f.filename, size, h, now())
+                bs = block_size(size)
+                run("INSERT OR REPLACE INTO blocks VALUES(?,?,?)", fid, bs, json.dumps(block_hashes(f.stream, bs)))
+                run("INSERT OR REPLACE INTO originals VALUES(?,?)", fid, read_text(f.stream, f.filename))
                 added += 1
         flash(f"{added} file(s) registered." if added else "Choose at least one file.")
         return redirect(url_for("register"))
@@ -116,6 +123,8 @@ def register():
 @app.route("/delete/<int:fid>", methods=["POST"])
 @login_required
 def delete(fid):
+    run("DELETE FROM blocks WHERE file IN (SELECT id FROM files WHERE id=? AND user=?)", fid, session["uid"])
+    run("DELETE FROM originals WHERE file IN (SELECT id FROM files WHERE id=? AND user=?)", fid, session["uid"])
     run("DELETE FROM files WHERE id=? AND user=?", fid, session["uid"])
     return redirect(url_for("register"))
 
@@ -143,6 +152,16 @@ def verify():
                 run("INSERT INTO logs(user,name,expected,actual,status,time) VALUES(?,?,?,?,?,?)",
                     uid, f.filename, expected, actual, status, now())
                 result = dict(name=f.filename, expected=expected, actual=actual, status=status)
+                saved = query("SELECT b.size, b.hashes FROM blocks b JOIN files f ON f.id=b.file WHERE f.user=? AND f.hash=?", uid, expected)
+                if saved:
+                    result["cells"] = tamper_map(f.stream, json.loads(saved[0]["hashes"]), saved[0]["size"])
+                if status == "Modified":
+                    old = query("SELECT o.content FROM originals o JOIN files f ON f.id=o.file WHERE f.user=? AND f.hash=? AND o.content IS NOT NULL", uid, expected)
+                    new = read_text(f.stream, f.filename)
+                    if old and new is not None:
+                        result["changes"] = text_changes(old[0]["content"], new)
+                    else:
+                        result["note"] = "Exact changes can be shown only for text and .docx files (up to 1 MB) registered after this update."
     return render_template("verify.html", files=files, result=result)
 
 @app.route("/compare", methods=["GET", "POST"])
@@ -158,6 +177,16 @@ def compare():
         else:
             flash("Choose both files.")
     return render_template("compare.html", result=result)
+
+@app.route("/certificate/<int:fid>")
+@login_required
+def certificate(fid):
+    rows = query("SELECT * FROM files WHERE id=? AND user=?", fid, session["uid"])
+    if not rows:
+        abort(404)
+    r = rows[0]
+    qr = qr_uri(f"File: {r['name']}\nSHA-256: {r['hash']}\nRegistered: {r['time']}")
+    return render_template("certificate.html", f=r, qr=qr)
 
 @app.route("/history")
 @login_required
