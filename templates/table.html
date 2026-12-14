@@ -1,0 +1,3 @@
+<div class="card scroll"><table><tr><th>Time</th><th>File</th><th>Status</th><th>Computed hash</th></tr>
+{% for l in logs %}<tr><td>{{ l.time }}</td><td>{{ l.name }}</td><td><span class="tag {{ l.status }}">{{ l.status }}</span></td><td><code title="{{ l.actual }}">{{ l.actual[:20] }}…</code></td></tr>
+{% else %}<tr><td colspan="4">No verifications yet. Register a file, then verify it.</td></tr>{% endfor %}</table></div>

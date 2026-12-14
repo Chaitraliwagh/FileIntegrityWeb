@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>File Integrity Verifier</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+<script>if(localStorage.theme==='dark')document.documentElement.dataset.theme='dark'</script></head>
+<body class="{{ 'app' if session.uid else 'guest' }}">
+{% if session.uid %}<aside><div class="brand"><span class="logo">#</span>IntegrityVault</div>
+{% for ep,icon,label in [('dashboard','◧','Dashboard'),('register','＋','Register files'),('verify','✓','Verify'),('compare','⇄','Compare'),('history','↺','History')] %}
+<a href="{{ url_for(ep) }}" class="{{ 'on' if request.endpoint==ep }}"><i>{{ icon }}</i>{{ label }}</a>{% endfor %}
+<div class="foot"><button id="theme" type="button">Light / dark</button>
+<form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="token" value="{{ session.token }}"><button>Log out ({{ session.name }})</button></form></div></aside>{% endif %}
+{% if not session.uid %}<header class="top"><a class="brand" href="/"><span class="logo">#</span>IntegrityVault</a>
+<nav><a href="/#features">Features</a><a href="/#how">How it works</a><a href="/#about">About</a><a class="btn" href="{{ url_for('login') }}">Sign in</a></nav></header>{% endif %}
+<main>{% for m in get_flashed_messages() %}<div class="flash" role="status">{{ m }}</div>{% endfor %}{% block body %}{% endblock %}</main>{% if not session.uid %}<footer><b>IntegrityVault</b><span>Mini project, Department of Computer Engineering, NBN Sinhgad School of Engineering, Pune. 2026–2027.</span></footer>{% endif %}
+<script src="{{ url_for('static',filename='app.js') }}"></script></body></html>

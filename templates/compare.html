@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block body %}<h1>Compare two files</h1>
+<form method="post" enctype="multipart/form-data" class="card"><input type="hidden" name="token" value="{{ session.token }}">
+<label>Original<input type="file" name="a" required class="drop"></label><label>Copy to check<input type="file" name="b" required class="drop"></label><button>Compare</button></form>{% include "result.html" %}{% endblock %}

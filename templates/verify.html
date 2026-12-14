@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}<h1>Verify a file</h1>
+<form method="post" enctype="multipart/form-data" class="card"><input type="hidden" name="token" value="{{ session.token }}">
+<input type="file" name="file" required class="drop">
+<label>Compare with a registered record<select name="record"><option value="">Match automatically by file name</option>{% for f in files %}<option value="{{ f.id }}">{{ f.name }} ({{ f.time }})</option>{% endfor %}</select></label>
+<label>Or paste a reference hash<input name="hash" maxlength="64"></label><button>Verify integrity</button></form>{% include "result.html" %}{% endblock %}

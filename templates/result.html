@@ -1,0 +1,3 @@
+{% if result %}<div class="card result {{ result.status }}"><h2>{% if result.status=='Intact' %}✔ Match: file is intact{% else %}✖ Mismatch: file has been modified or is different{% endif %}</h2>
+<p>{{ result.name }}</p><p>Reference</p><code>{{ result.expected }}</code><p>Computed (differences highlighted)</p>
+<code>{% for c in result.actual %}{% if c!=result.expected[loop.index0] %}<mark>{{ c }}</mark>{% else %}{{ c }}{% endif %}{% endfor %}</code></div>{% endif %}

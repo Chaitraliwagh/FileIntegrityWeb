@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block body %}
+<section class="lead"><div><h1>File integrity verification you can trust</h1>
+<p>Generate SHA-256 fingerprints, verify downloads and documents, and keep an audit trail of every check.</p>
+<a class="btn" href="{{ url_for('login') }}">Get started</a> <a class="btn alt" href="#how">See how it works</a></div>
+<div class="card demo"><h3>Try it now</h3><input id="live" value="Invoice total: 5000" aria-label="Text to hash"><div id="liveout" class="blocks"></div><p id="livenote">Change one character and compare.</p></div></section>
+<h2 id="features">Features</h2><div class="grid">
+{% for t,d in [('Fingerprinting','A 256-bit digest for any file type, read in 64 KB chunks to save memory.'),('Verification','Compare against a stored record or a pasted hash, with differences highlighted.'),('Audit history','Every result is time-stamped and can be downloaded as a CSV report.'),('Private by design','The app stores hashes and file details. It does not keep your files.')] %}
+<div class="card"><h3>{{ t }}</h3><p>{{ d }}</p></div>{% endfor %}</div>
+<h2 id="how">How it works</h2><ol class="grid steps">
+<li class="card"><h3>Register</h3><p>Upload the trusted original. Its fingerprint is saved.</p></li>
+<li class="card"><h3>Verify</h3><p>Upload the copy you received. A new fingerprint is computed.</p></li>
+<li class="card"><h3>Decide</h3><p>A match means intact. Any difference means the file changed.</p></li></ol>
+<h2 id="about">About the project</h2><div class="card"><p>Design and Development of a File Integrity Verification Tool Using SHA-256, following the NIST FIPS 180-4 Secure Hash Standard.</p>
+<p><b>Team:</b> Chaitrali Wagh (B5539), Tabassum Zari (B5543), Shafa Patel (B5489)</p></div>{% endblock %}

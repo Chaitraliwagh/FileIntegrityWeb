@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}<header class="banner"><div><h1>Hello, {{ session.name }}</h1><p>Your file integrity overview.</p></div><a class="btn" href="{{ url_for('verify') }}">Verify a file</a></header>
+<div class="stats"><div class="card"><b data-count="{{ total }}">{{ total }}</b>Registered files</div>
+<div class="card"><b class="g" data-count="{{ ok }}">{{ ok }}</b>Intact results</div><div class="card"><b class="r" data-count="{{ bad }}">{{ bad }}</b>Modified results</div>
+<div class="card chart"><div class="donut {{ 'empty' if not ok+bad }}" style="--p:{{ (100*ok/(ok+bad))|round if ok+bad else 0 }}"><span>{{ ((100*ok/(ok+bad))|round|int ~ '%') if ok+bad else '–' }}</span></div>Intact rate</div></div>
+<h2>Recent activity</h2>{% include "table.html" %}{% endblock %}
